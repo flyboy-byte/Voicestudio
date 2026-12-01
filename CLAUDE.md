@@ -1,0 +1,79 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+Voice Studio: one person records several vocal parts over each other and exports the mix. Two
+apps with the same features and layout: a web app (plain files at the repo root, no build step)
+and a native Android app (`android/`). Everything stays on the device.
+
+Read `PLAN.md` for current state, open questions and decisions. `README.md` has the tested/untested
+status table; keep it accurate.
+
+## Constraints
+
+- The Android app has no Java or Kotlin libraries (no AndroidX, no Compose) so it stays small.
+  CI fails an APK of 20 MB or more; keep it around 1 MB. The only outside code is LAME.
+- No internet permission, accounts or servers.
+- On-screen wording is plain and non-technical, laid out for phones first.
+- Do not install or run an Android emulator on the owner's computer. They test on a real phone:
+  send them the APK.
+
+## Commands
+
+```sh
+python3 -m http.server 8000                       # web app, then http://localhost:8000
+node --test tests/*.test.js                       # web tests (ffmpeg used if present)
+node --test --test-name-pattern=MP3 tests/*.test.js   # one web test
+
+cd android
+export JAVA_HOME=<path to a JDK 21>
+./gradlew testDebugUnitTest lintDebug             # unit tests, screen walk-through, lint
+./gradlew testDebugUnitTest --tests '*CoreTest.spliceKeepsSurroundings'
+./gradlew assemblePreview                         # small, installable, debug-signed APK
+./host-mp3.sh /tmp/mp3 && VOICEMP3_DIR=/tmp/mp3 ./gradlew testDebugUnitTest   # include Mp3Test
+```
+
+Optional test inputs: `SCREENSHOT_DIR=<dir>` makes `ScreensTest` save pictures of every screen
+(how to check Android layout without a device); `WEB_SONG_FILE` (made by
+`node tests/make-song-file.js out.zip`) checks Android opens web song files. Env changes do not
+invalidate Gradle's test task, so add `--rerun-tasks` after changing only these.
+
+CI (`.github/workflows/ci.yml`) runs all of the above and uploads the APKs.
+
+## Architecture
+
+**Parity is manual.** `dsp.js` and `android/.../Dsp.kt` implement the same audio maths (effects,
+time stretch, splice, reverb, pitch detection, click calibration, learning mixes, pitch pipe tone).
+Change both, and both test files. A feature added to one app is expected in the other.
+
+**Song format** is shared: `song.json` (`normalizeSong` in `dsp.js`, `Song.kt`) plus one mono
+16-bit WAV per take, zipped as `.voicestudio.zip`. Loading clamps every field and accepts only
+safe file names, since song files come from outside. Takes keep their own sample rate and are
+resampled on load.
+
+**Takes are never edited in place.** A new or spliced take is a new file; the one it replaced is
+kept in `track.prev`, and undo swaps them. Pitch analysis and processed-audio caches are keyed on
+the identity of the sample array, which this relies on.
+
+**Two kinds of timing.** Device latency is corrected once, when a take is captured. `nudgeMs` is a
+non-destructive per-voice offset applied at playback and export. Re-singing from the middle bakes
+the nudge into the new take and resets it to 0.
+
+- Android latency: `Dsp.alignedInputFrame` matches AudioTrack and AudioRecord timestamps, falling
+  back to a guess if they are implausible; `AudioEngine.syncMs` is extra delay per output device.
+- Web latency: the browser's estimate, replaced by the click measurement, stored per mic and output.
+
+**Playback.** Android: `Mixer.kt` renders blocks for both playback and export; gain, pan, nudge and
+processed audio change live, while speed, loop and metronome rebuild it. Web: Web Audio nodes for
+playback (`engine.js`), `DSP.mixdown` for export; both use `MASTER`, `panGains`, `softClip` and the
+same reverb filters, so preview and file should match. The export never includes the metronome.
+
+**Android screen.** `MainActivity` builds views in code and owns a `Session` (main thread only);
+`Sheets.kt` holds the bottom sheets as extension functions. DSP runs on the `work` executor, song
+files on `disk`. `ScreensTest` finds controls by their text or content description, so renaming a
+button means updating it.
+
+**Web screen.** `app.js` re-renders lanes on structural change and only redraws canvases per frame.
+`sw.js` lists every file for offline use: add new files there.
