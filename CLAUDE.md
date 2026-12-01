@@ -42,6 +42,17 @@ invalidate Gradle's test task, so add `--rerun-tasks` after changing only these.
 
 CI (`.github/workflows/ci.yml`) runs all of the above and uploads the APKs.
 
+## Releasing
+
+The web app is GitHub Pages serving `main` from the root, so merging to `main` publishes it. Bump
+the cache name in `sw.js` only if a file is removed or renamed.
+
+For Android: raise `versionCode` and `versionName`, let CI run on `main`, take
+`app-release-unsigned.apk` from that run, sign it on the owner's machine with their release key,
+check it with `apksigner verify --print-certs`, and attach it to a GitHub release tagged
+`v<versionName>` as `VoiceStudio-<versionName>.apk`. The key and its passwords never go into the
+repo, CI or chat. Ask the owner before releasing.
+
 ## Architecture
 
 **Parity is manual.** `dsp.js` and `android/.../Dsp.kt` implement the same audio maths (effects,

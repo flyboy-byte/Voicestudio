@@ -4,6 +4,9 @@ Sing every part of a harmony yourself. Record one voice, then sing the next one 
 eight parts, and export the mix. It works as a web page and as a small Android app (under 1 MB),
 with no account and nothing sent anywhere.
 
+**[Open the web app](https://flyboy-byte.github.io/Voicestudio/)** ·
+**[Download for Android](https://github.com/flyboy-byte/Voicestudio/releases/latest)**
+
 <table>
   <tr>
     <td><img src="docs/images/lanes.png" alt="Four recorded voices shown as coloured waveforms" width="260"></td>
@@ -46,9 +49,14 @@ The pictures are the web version with synthetic test tones. The Android app has 
 | 🚧 | Timing with real earbuds | Needs ears, on both versions. Bluetooth is the likely weak spot |
 | 🚧 | iPhone, Safari and Firefox | Not tried |
 
-## Run it
+## Get it
 
 ### Web
+
+Open <https://flyboy-byte.github.io/Voicestudio/>. After the first visit it can be installed from
+the browser menu and used offline.
+
+To run your own copy:
 
 ```sh
 git clone https://github.com/flyboy-byte/Voicestudio
@@ -56,19 +64,13 @@ cd Voicestudio
 python3 -m http.server 8000
 ```
 
-Open <http://localhost:8000>. Browsers only allow the microphone on `localhost` or over HTTPS, so
-to use it from another device, put these files on any HTTPS static host. Once loaded it can be
-installed from the browser menu and used offline.
+Then open <http://localhost:8000>. Browsers only allow the microphone on `localhost` or over HTTPS.
 
 ### Android
 
-Needs Android 8.0 or newer. Each CI run attaches the APKs under
-**Actions → the run → voice-studio-apk**; install `app-preview.apk`.
-
-> [!WARNING]
-> Until a release key is set up, every CI build is signed with a different throwaway key.
-> Android will not install it over an older copy, and uninstalling deletes your songs.
-> Save a song file first (song name → Save song file).
+Needs Android 8.0 or newer. Download the APK from the
+[latest release](https://github.com/flyboy-byte/Voicestudio/releases/latest), open it, and allow
+your browser to install apps when Android asks.
 
 <details>
 <summary><b>Build it yourself</b></summary>
@@ -84,23 +86,8 @@ cd android
 adb install app/build/outputs/apk/preview/app-preview.apk
 ```
 
-</details>
-
-<details>
-<summary><b>Sign releases with your own key</b></summary>
-
-<br>
-
-Add these repository secrets and CI will produce a signed `app-release.apk` that updates in place:
-
-| Secret | Value |
-|---|---|
-| `KEYSTORE_BASE64` | your keystore file, base64 encoded |
-| `KEYSTORE_PASSWORD` | keystore password |
-| `KEY_ALIAS` | key alias |
-| `KEY_PASSWORD` | key password |
-
-The release build installs beside the preview build, not over it.
+The preview build installs beside the released app, under a separate app ID. CI attaches one to
+every run, signed with a throwaway key, so a newer one will not install over an older one.
 
 </details>
 
