@@ -9,7 +9,6 @@ README table for what has and has not been tried on real hardware.
 |---|---|
 | Does the app work on a phone: record, timing, pitch pipe, MP3, share? | Not confirmed |
 | Pitch pipe: C to C or F to F, and does the layout match the one the owner uses? | C to C, switchable |
-| Which key signs releases? | Undecided |
 | Licence for the project's own code | None chosen |
 
 ## Decisions
@@ -22,7 +21,10 @@ README table for what has and has not been tried on real hardware.
 - 2026-12-01: APKs are built in CI.
 - 2026-12-01: No emulator. Screens are tested with Robolectric; real-device testing is done by
   the owner on a phone.
-- 2026-12-01: Full release as 1.0.0, app ID `com.flyboybyte.voicestudio`.
+- 2026-12-01: Full release as 1.0.0, app ID `com.flyboybyte.voicestudio`, released before any
+  test on a real phone (owner's choice; the release notes say so).
+- 2026-12-01: Releases are signed on the owner's machine with their release key, not in CI.
+- 2026-12-01: Web app published with GitHub Pages from `main`.
 - 2026-12-01: New takes play over every other voice (the old app played only the earlier ones).
   The old manual "sync offset" became automatic timing plus a measured delay.
 
@@ -30,4 +32,4 @@ README table for what has and has not been tried on real hardware.
 
 - Anything needing a real phone or real earbuds (see the README status table).
 - Video of each part, pitch correction, a guide voice from a score.
-- No licence file; GitHub Pages is not enabled.
+- No licence file.
