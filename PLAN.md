@@ -1,7 +1,10 @@
 # Plan
 
-Status (2026-12-01): web app rebuilt and Android app written; preparing the 1.0.0 release. See the
-README table for what has and has not been tried on real hardware.
+Status (2026-12-01): **1.0.0 released.** Signed APK on the GitHub release `v1.0.0` (built by CI from
+commit `8014de6`), web app live at https://flyboy-byte.github.io/Voicestudio/ and checked there
+with a simulated mic. The Android app has still not been tried on a real phone.
+
+Next: test on a phone with earbuds, then fix what shows up as 1.0.1.
 
 ## Open questions
 
@@ -33,3 +36,4 @@ README table for what has and has not been tried on real hardware.
 - Anything needing a real phone or real earbuds (see the README status table).
 - Video of each part, pitch correction, a guide voice from a score.
 - No licence file.
+- The app ID is not registered under Android developer verification.
