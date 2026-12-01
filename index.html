@@ -2,55 +2,91 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<meta name="theme-color" content="#14141f">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f18">
+<meta name="description" content="Sing every part of a harmony yourself. Records, lines up and mixes your voices on your own device.">
 <title>Voice Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>Voice Studio</h1>
-<p class="hint">Use earbuds so playback stays out of the mic.</p>
+<header>
+  <div class="titleRow">
+    <button id="songBtn" class="title"><span id="songName">Voice Studio</span><i data-icon="down"></i></button>
+    <button id="menuBtn" class="icon" aria-label="Menu"><i data-icon="more"></i></button>
+  </div>
+  <div class="actions">
+    <button id="newBtn"><i data-icon="plus"></i>New song</button>
+    <button id="pipeBtn"><i data-icon="note"></i>Pitch <b id="pipeNote">C</b></button>
+    <button id="exportBtn" class="primary"><i data-icon="share"></i>Export</button>
+  </div>
+</header>
 
-<div class="panel">
-  <label>Microphone
-    <select id="micSelect"></select>
-  </label>
-  <button id="micRefresh">Refresh mic list</button>
-  <label>Playback through
-    <select id="outSelect">
-      <option value="default">Default (earbuds if connected)</option>
-    </select>
-  </label>
-  <p class="hint">Tip: pick your earbuds in the mic list to use their mic. Bluetooth mics can sound thin, so record a short test and compare.</p>
-</div>
+<nav id="chips">
+  <button id="tempoChip" class="chip"></button>
+  <button id="reverbChip" class="chip"></button>
+  <button id="speedChip" class="chip"></button>
+  <button id="loopChip" class="chip"></button>
+  <button id="lyricsChip" class="chip">Lyrics</button>
+  <button id="syncChip" class="chip">Sound setup</button>
+</nav>
 
-<div id="tracks"></div>
-
-<div class="panel">
-  <label>Sync offset: <span id="offsetLabel">0</span> ms
-    <input type="range" id="offset" min="0" max="400" value="0">
-  </label>
-  <button id="mixBtn" class="primary">Mix and download</button>
-  <a id="download" style="display:none">Download mix</a>
-</div>
-
-<p id="status"></p>
-
-<div class="bottombar">
-  <div class="player">
-    <input type="range" id="seek" min="0" max="1000" value="0">
-    <div class="times"><span id="curTime">0:00.0</span><span id="durTime">0:00.0</span></div>
-    <div class="row">
-      <button id="playPause">Play</button>
-      <button id="stopAll">Stop</button>
+<section id="recPanel" hidden aria-live="polite">
+  <div class="recTop">
+    <div id="recNote">–</div>
+    <div class="recInfo">
+      <div id="recPhase"></div>
+      <div class="cents"><b id="centsDot"></b></div>
+      <div class="level"><b id="levelBar"></b></div>
+      <div class="levelNote" id="levelNote"></div>
     </div>
+    <button id="discardBtn" class="pill">Discard</button>
   </div>
-  <div class="row">
-    <button id="saveBtn" class="primary">Save this song</button>
-    <button id="newBtn">Start new song</button>
+  <div id="recLyrics"></div>
+</section>
+
+<div class="viewbar">
+  <div class="seg" role="tablist">
+    <button id="wavesTab" class="on" role="tab">Waves</button>
+    <button id="notesTab" role="tab">Notes</button>
   </div>
+  <div id="chord"></div>
 </div>
 
+<main>
+  <div id="banner" hidden></div>
+  <canvas id="ruler" aria-label="Timeline. Tap to move the playhead."></canvas>
+  <div id="lanes"></div>
+  <div id="notes" hidden>
+    <div id="legend"></div>
+    <canvas id="roll"></canvas>
+  </div>
+  <button id="addVoice" class="ghost"><i data-icon="plus"></i>Add a voice</button>
+  <p class="hint">Wear earbuds so the other voices stay out of your mic.</p>
+</main>
+
+<div id="toast" role="status" hidden><span></span><button></button></div>
+
+<footer>
+  <div class="times"><span id="curTime">0:00.0</span><span id="durTime">0:00.0</span></div>
+  <div class="transport">
+    <button id="startBtn" class="round" aria-label="Back to start"><i data-icon="start"></i></button>
+    <button id="playBtn" class="round" aria-label="Play"><i data-icon="play"></i></button>
+    <button id="recBtn" class="record"><b></b><span id="recLabel">Sing</span></button>
+  </div>
+</footer>
+
+<dialog id="sheet">
+  <div class="sheetHead"><h2 id="sheetTitle"></h2><button id="sheetClose" class="icon" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div id="sheetBody"></div>
+</dialog>
+<input type="file" id="songInput" accept=".zip,application/zip" hidden>
+<input type="file" id="audioInput" accept="audio/*" hidden>
+
+<script src="dsp.js"></script>
+<script src="store.js"></script>
+<script src="engine.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

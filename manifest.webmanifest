@@ -1,0 +1,11 @@
+{
+  "name": "Voice Studio",
+  "short_name": "Voice Studio",
+  "description": "Sing every part of a harmony yourself.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0f0f18",
+  "theme_color": "#0f0f18",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
