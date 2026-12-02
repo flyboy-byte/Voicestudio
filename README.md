@@ -1,11 +1,21 @@
-# Voice Studio
+# Voice Studio and Reed Pipe
+
+Two small Android apps and a web app, in one repo. Both apps are black, work offline, keep
+everything on the phone, and update themselves from GitHub releases when you let them.
+
+| App | What it is | Size |
+|---|---|---|
+| **Voice Studio** | Record every part of a harmony yourself and export the mix. Web and Android | under 1 MB |
+| **Reed Pipe** | Just a chromatic pitch pipe. Opens at once, shows the phone's volume, plays while you hold a key or keeps sounding. Android | about 30 KB |
+
+## Voice Studio
 
 Sing every part of a harmony yourself. Record one voice, then sing the next one over it, up to
 eight parts, and export the mix. It works as a web page and as a small Android app (under 1 MB),
-with no account and nothing sent anywhere.
+with no account. Your songs never leave the device.
 
 **[Open the web app](https://flyboy-byte.github.io/Voicestudio/)** ·
-**[Download for Android](https://github.com/flyboy-byte/Voicestudio/releases/latest)**
+**[Android downloads](https://github.com/flyboy-byte/Voicestudio/releases)** (releases are named `voicestudio-v…` and `pitchpipe-v…`)
 
 <table>
   <tr>
@@ -31,7 +41,7 @@ The pictures are the web version with synthetic test tones. The Android app has 
 |---|---|
 | Recording | Count-in, metronome, live tuner and level meter, lyrics on screen, undo |
 | Timing | Takes are lined up automatically; measure your earbuds' delay with clicks; nudge or drag a part |
-| Pitch pipe | Thirteen keys, C to C or F to F, tap or hold |
+| Pitch pipe | Thirteen keys, C to C; plays while you hold a key, or keeps sounding. Android shows the phone volume first |
 | Seeing the harmony | Waveforms, or a note grid with every voice's pitch and the chord under the playhead |
 | Mixing | Volume, mute, solo, left and right, hall reverb, low cut, noise gate, bass and treble |
 | Practising | Loop a section, slow to 50% without changing pitch |
@@ -48,6 +58,32 @@ The pictures are the web version with synthetic test tones. The Android app has 
 | 🚧 | Android on a real phone | Recording, playback, timing, pitch pipe sound, sharing and saving have not been tried yet |
 | 🚧 | Timing with real earbuds | Needs ears, on both versions. Bluetooth is the likely weak spot |
 | 🚧 | iPhone, Safari and Firefox | Not tried |
+
+## Reed Pipe
+
+Thirteen round keys on a black disc, low note at the bottom left. Hold a key and it sounds;
+slide to another key to change note; let go and it stops. Or switch to "Keep sounding" and tap a
+key to start and again to stop. A meter at the top shows where the phone's media volume is before
+you play, follows the volume buttons, and can be dragged. Settings: tuning (A = 435 to 447 Hz), keep
+the screen on, updates.
+
+| | Part | How far |
+|---|---|---|
+| ✅ | Keys, hold, keep, slide, volume meter | Pressed through by a test on the build machine |
+| ✅ | Tone is in tune | Test checks every key's pitch to within 3 cents |
+| 🚧 | Sound on a real phone | Loudness, start speed and the fade have not been heard yet |
+| 🚧 | Installing an update | Update check, download and install are written and tested without a phone only for the parts that do not need one |
+
+## Updates
+
+Both Android apps check this repo's public releases each time you open them (at most every 20
+minutes) and show a banner at the top: the new version, what's new, **Update** and a close button.
+Tap Update and the banner shows the download, checks it is this app, newer, and signed with the
+same key as the installed copy, then hands it to Android, which asks you to confirm. Nothing
+downloads until you tap. The first time, Android sends you to a screen to allow installs from the
+app. Turn the check off in Voice Studio's Menu, Updates, or Reed Pipe's Settings. The list request
+is the only thing the apps send. The apps do not check while closed, so there is no update
+notification.
 
 ## Get it
 
@@ -68,9 +104,9 @@ Then open <http://localhost:8000>. Browsers only allow the microphone on `localh
 
 ### Android
 
-Needs Android 8.0 or newer. Download the APK from the
-[latest release](https://github.com/flyboy-byte/Voicestudio/releases/latest), open it, and allow
-your browser to install apps when Android asks.
+Needs Android 8.0 or newer. Download the APK of the app you want from the
+[releases](https://github.com/flyboy-byte/Voicestudio/releases), open it, and allow your browser to
+install apps when Android asks. After that the app updates itself.
 
 <details>
 <summary><b>Build it yourself</b></summary>
@@ -83,7 +119,8 @@ No emulator is needed.
 ```sh
 cd android
 ./gradlew assemblePreview
-adb install app/build/outputs/apk/preview/app-preview.apk
+adb install voicestudio/build/outputs/apk/preview/voicestudio-preview.apk
+adb install pitchpipe/build/outputs/apk/preview/pitchpipe-preview.apk
 ```
 
 The preview build installs beside the released app, under a separate app ID. CI attaches one to
@@ -110,7 +147,11 @@ web      index.html  app.js      screens
                      dsp.js      audio maths   <-- kept in step -->  Dsp.kt
                      store.js    songs in the browser
 
-android  MainActivity, Sheets, Views, Ui     screens (no libraries)
+shared   android/shared/src                  Updater, volume meter, pitch wheel, tone (both apps)
+
+pitchpipe  MainActivity, Pipe                the whole Reed Pipe app
+
+android  MainActivity, Sheets, Views, Ui     Voice Studio screens (no libraries)
          AudioEngine                         AudioTrack and AudioRecord
          Mixer, Dsp.kt                       playback and export share one mixer
          cpp/                                LAME, for MP3
@@ -128,7 +169,7 @@ Similar apps, and what they have that this one does not, are in
 MP3 files are made with [LAME](https://lame.sourceforge.net) (LGPL):
 
 - web: [lamejs](https://github.com/zhuker/lamejs) 1.2.1, unmodified, in `vendor/`
-- Android: LAME 3.100 `libmp3lame`, unmodified, in `android/app/src/main/cpp/lame/`, built as its
+- Android: LAME 3.100 `libmp3lame`, unmodified, in `android/voicestudio/src/main/cpp/lame/`, built as its
   own library
 
 Licence texts sit beside each copy. The Android app uses no Java or Kotlin libraries.

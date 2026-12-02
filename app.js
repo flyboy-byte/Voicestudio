@@ -684,46 +684,83 @@ function choice(options, value, onPick) {
 }
 
 // A chromatic pitch pipe: thirteen keys round a circle, low note at the bottom left.
-const PIPES = { C: 60, F: 65 };   // C4 to C5, or F4 to F5
-let pipe = 'C';
-try { if (localStorage.getItem('vs.pipe') === 'F') pipe = 'F'; } catch (e) { /* private window */ }
-let drone = false;
+const PIPE_LOW = 60;   // C4 to C5
+let pipeMode = 'hold';            // 'hold' sounds while a key is held down, 'keep' until tapped again
+try {
+  if (localStorage.getItem('vs.pipeMode') === 'keep') pipeMode = 'keep';
+} catch (e) { /* private window */ }
 
 function pitchSheet() {
   const wheel = el('div', { className: 'wheel' });
-  const play = (m) => {
+  let sounding = -1;
+  if (song.keyNote < PIPE_LOW || song.keyNote > PIPE_LOW + 12) song.keyNote = PIPE_LOW + (((song.keyNote % 12) + 12) % 12);
+  const mark = () => {
+    wheel.querySelectorAll('.key').forEach((k) => k.classList.toggle('on', +k.dataset.midi === sounding));
+    wheel.querySelectorAll('.key').forEach((k) => k.classList.toggle('chosen', +k.dataset.midi === song.keyNote));
+    const hub = wheel.querySelector('.hub');
+    if (hub) {
+      hub.querySelector('b').textContent = pitchClass(song.keyNote);
+      hub.classList.toggle('sounding', sounding >= 0);
+    }
+  };
+  const startNote = (m) => {
+    if (pipeMode === 'keep' && sounding === m) { Engine.stopTone(); sounding = -1; mark(); return; }
+    Engine.playTone(m, true);
+    sounding = m;
     song.keyNote = m;
-    save(); paint(); render();
-    Engine.playTone(m, drone);
+    mark();
+    save(); render();
+  };
+  const endNote = () => {
+    if (pipeMode !== 'hold' || sounding < 0) return;
+    Engine.stopTone(); sounding = -1; mark();
   };
   const paint = () => {
-    const low = PIPES[pipe];
-    const middle = el('button', { className: 'hub', onclick: () => play(song.keyNote) },
-      el('b', { textContent: pitchClass(song.keyNote) }), el('small', { textContent: 'play' }));
-    middle.setAttribute('aria-label', 'Play ' + DSP.noteName(song.keyNote));
+    const low = PIPE_LOW;
+    const middle = el('div', { className: 'hub' }, el('b', { textContent: pitchClass(song.keyNote) }),
+      el('small', { textContent: pipeMode === 'hold' ? 'hold a key' : 'tap a key' }));
     wheel.replaceChildren(middle, ...Array.from({ length: 13 }, (_, k) => {
       const m = low + k;
-      const key = button(pitchClass(m), () => play(m), 'key' + (m === song.keyNote ? ' on' : ''));
+      // pointer events play the moment a finger lands; a click with no pointer is the keyboard
+      const key = button(pitchClass(m), (e) => { if (e.detail === 0) { startNote(m); setTimeout(endNote, 1500); } }, 'key');
+      key.dataset.midi = m;
       const a = Math.PI / 2 + (k + 0.5) * 2 * Math.PI / 13;
       key.style.left = 50 + 41 * Math.cos(a) + '%';
       key.style.top = 50 + 41 * Math.sin(a) + '%';
       key.setAttribute('aria-label', DSP.noteName(m));
       return key;
     }));
+    mark();
   };
+  const keyAt = (e) => {
+    const t = document.elementFromPoint(e.clientX, e.clientY);
+    return t && t.closest ? t.closest('.key') : null;
+  };
+  let held = null;
+  wheel.onpointerdown = (e) => {
+    const k = keyAt(e);
+    if (!k) return;
+    e.preventDefault();
+    try { wheel.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ }
+    held = k;
+    startNote(+k.dataset.midi);
+  };
+  wheel.onpointermove = (e) => {
+    if (!held) return;
+    const k = keyAt(e);
+    if (k && k !== held) { held = k; startNote(+k.dataset.midi); }
+  };
+  wheel.onpointerup = wheel.onpointercancel = () => { held = null; endNote(); };
   paint();
   openSheet('Pitch pipe', wheel,
-    choice([['C', 'C to C'], ['F', 'F to F']], pipe, (v) => {
-      pipe = v;
-      try { localStorage.setItem('vs.pipe', v); } catch (e) { /* private window */ }
-      const pc = song.keyNote % 12;
-      song.keyNote = Array.from({ length: 12 }, (_, k) => PIPES[v] + k).find((m) => m % 12 === pc);
-      save(); paint(); render();
+    choice([['hold', 'Play while I hold'], ['keep', 'Keep sounding']], pipeMode, (v) => {
+      pipeMode = v;
+      try { localStorage.setItem('vs.pipeMode', v); } catch (e) { /* private window */ }
+      Engine.stopTone(); sounding = -1; paint();
     }),
-    check('Keep sounding until I stop it', drone, (v) => { drone = v; if (v) Engine.playTone(song.keyNote, true); else Engine.stopTone(); }),
-    row(button('Stop the note', () => Engine.stopTone())),
-    note('The chosen note is marked in green in the Notes view.'));
-  onSheetClose = () => { Engine.stopTone(); drone = false; };
+    row(button('Stop the note', () => { Engine.stopTone(); sounding = -1; mark(); })),
+    note('The chosen note is marked in the Notes view. A web page cannot see your phone\'s volume, so turn it up before you play.'));
+  onSheetClose = () => { Engine.stopTone(); };
 }
 
 function tempoSheet() {

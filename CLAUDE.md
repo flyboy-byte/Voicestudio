@@ -4,9 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Voice Studio: one person records several vocal parts over each other and exports the mix. Two
-apps with the same features and layout: a web app (plain files at the repo root, no build step)
-and a native Android app (`android/`). Everything stays on the device.
+Two apps in one repo, both black ("pitch pipe" look), both small, both updating themselves from
+GitHub releases.
+
+- **Voice Studio**: one person records several vocal parts over each other and exports the mix.
+  A web app (plain files at the repo root, no build step) and a native Android app
+  (`android/voicestudio`) with the same features and layout.
+- **Reed Pipe**: only a chromatic pitch pipe (`android/pitchpipe`, Android only). Must open fast.
+- `android/shared/src` is compiled into both apps: `Updater`, `VolumeMeter`, `PipeWheel`, `Tone`, `Look`.
 
 Read `PLAN.md` for current state, open questions and decisions. `README.md` has the tested/untested
 status table; keep it accurate.
@@ -15,7 +20,8 @@ status table; keep it accurate.
 
 - The Android app has no Java or Kotlin libraries (no AndroidX, no Compose) so it stays small.
   CI fails an APK of 20 MB or more; keep it around 1 MB. The only outside code is LAME.
-- No internet permission, accounts or servers.
+- No accounts or servers. INTERNET is used only by `Updater`, to read this repo's public release
+  list and download the APK. Nothing else goes online. Keep it off the main thread and off the open path. The behaviour follows FocusFence (check on open, banner, tap to download, verify, Android confirms): `shared/Updater` holds the process-wide state and `UpdateBanner` shows it. Release text should have a `## What's new` section.
 - On-screen wording is plain and non-technical, laid out for phones first.
 - Do not install or run an Android emulator on the owner's computer. They test on a real phone:
   send them the APK.
@@ -27,7 +33,7 @@ python3 -m http.server 8000                       # web app, then http://localho
 node --test tests/*.test.js                       # web tests (ffmpeg used if present)
 node --test --test-name-pattern=MP3 tests/*.test.js   # one web test
 
-cd android
+cd android   # modules :voicestudio and :pitchpipe
 export JAVA_HOME=<path to a JDK 21>
 ./gradlew testDebugUnitTest lintDebug             # unit tests, screen walk-through, lint
 ./gradlew testDebugUnitTest --tests '*CoreTest.spliceKeepsSurroundings'
@@ -47,15 +53,18 @@ CI (`.github/workflows/ci.yml`) runs all of the above and uploads the APKs.
 The web app is GitHub Pages serving `main` from the root, so merging to `main` publishes it. Bump
 the cache name in `sw.js` only if a file is removed or renamed.
 
-For Android: raise `versionCode` and `versionName`, let CI run on `main`, take
-`app-release-unsigned.apk` from that run, sign it on the owner's machine with their release key,
-check it with `apksigner verify --print-certs`, and attach it to a GitHub release tagged
-`v<versionName>` as `VoiceStudio-<versionName>.apk`. The key and its passwords never go into the
+For Android, per app: raise `versionCode` and `versionName` in its `build.gradle.kts`, let CI run
+on `main`, take `<module>-release-unsigned.apk` from that run, sign it on the owner's machine with
+their release key, check it with `apksigner verify --print-certs`, and attach it to a full (not
+pre-) release tagged `voicestudio-v<versionName>` or `pitchpipe-v<versionName>`, with the APK
+named `VoiceStudio-<versionName>.apk` or `ReedPipe-<versionName>.apk` and a `.sha256` file beside it
+(`sha256sum` format). The apps find updates by that tag prefix and the `.apk`/`.sha256` names, so
+keep them exact. Old `v1.0.0` (Voice Studio 1.0.0) predates the updater. The key and its passwords never go into the
 repo, CI or chat. Ask the owner before releasing.
 
 ## Architecture
 
-**Parity is manual.** `dsp.js` and `android/.../Dsp.kt` implement the same audio maths (effects,
+**Parity is manual.** `dsp.js` and `android/voicestudio/.../Dsp.kt` implement the same audio maths (effects,
 time stretch, splice, reverb, pitch detection, click calibration, learning mixes, pitch pipe tone).
 Change both, and both test files. A feature added to one app is expected in the other.
 

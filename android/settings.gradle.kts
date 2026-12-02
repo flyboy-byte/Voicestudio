@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "VoiceStudio"
-include(":app")
+rootProject.name = "VoiceStudioApps"
+include(":voicestudio", ":pitchpipe")

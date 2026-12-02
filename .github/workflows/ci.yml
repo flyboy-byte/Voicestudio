@@ -24,7 +24,7 @@ jobs:
       - run: node --test tests/*.test.js
 
   android:
-    name: Android tests and APK
+    name: Android tests and APKs
     runs-on: ubuntu-latest
     env:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -64,11 +64,11 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew testDebugUnitTest lintDebug assemblePreview assembleRelease
 
-      - name: Check the app stays small
-        working-directory: android/app/build/outputs/apk
+      - name: Check the apps stay small
+        working-directory: android
         run: |
           fail=0
-          for apk in */*.apk; do
+          for apk in */build/outputs/apk/*/*.apk; do
             size=$(stat -c %s "$apk")
             echo "$apk: $size bytes" | tee -a "$GITHUB_STEP_SUMMARY"
             [ "$size" -lt $((20 * 1024 * 1024)) ] || fail=1
@@ -77,8 +77,8 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: voice-studio-apk
-          path: android/app/build/outputs/apk/*/*.apk
+          name: apks
+          path: android/*/build/outputs/apk/*/*.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: always()
@@ -86,4 +86,4 @@ jobs:
           name: screens-and-reports
           path: |
             ${{ runner.temp }}/screens
-            android/app/build/reports
+            android/*/build/reports

@@ -294,7 +294,9 @@ const Engine = (() => {
 
   // ---------- Pitch pipe ----------
   let tone = null;
+  let toneToken = 0;   // a stop that arrives while the tone is still starting cancels it
   function stopTone() {
+    toneToken++;
     if (!tone) return;
     const { src, gain } = tone;
     gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
@@ -302,8 +304,10 @@ const Engine = (() => {
     tone = null;
   }
   async function playTone(midi, hold) {
-    await ctx.resume();
     stopTone();
+    const mine = toneToken;
+    await ctx.resume();
+    if (mine !== toneToken) return;
     const data = DSP.toneLoop(rate, midi);
     const buf = ctx.createBuffer(1, data.length, rate);
     buf.copyToChannel(data, 0);

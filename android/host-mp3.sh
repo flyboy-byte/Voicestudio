@@ -3,7 +3,7 @@
 #   ./host-mp3.sh /some/folder && VOICEMP3_DIR=/some/folder ./gradlew testDebugUnitTest
 set -eu
 out="${1:?usage: host-mp3.sh <output folder>}"
-here="$(cd "$(dirname "$0")/app/src/main/cpp" && pwd)"
+here="$(cd "$(dirname "$0")/voicestudio/src/main/cpp" && pwd)"
 jdk="${JAVA_HOME:?set JAVA_HOME to a JDK}"
 mkdir -p "$out"
 cc -shared -fPIC -O2 -w -DSTDC_HEADERS -DHAVE_LIMITS_H -DHAVE_STDINT_H -Dieee754_float32_t=float \
