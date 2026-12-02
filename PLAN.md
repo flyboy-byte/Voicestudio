@@ -1,12 +1,11 @@
 # Plan
 
-Status (2026-12-01, later): **Repo redone into two apps; not yet committed or released.** Voice Studio
-1.1.0 (black theme, hold-to-play pitch pipe with volume meter, self-update) and Reed Pipe 1.0.0 (new)
-are built and tested here; web pitch pipe has hold mode. Before that: **1.0.0 released.** Signed APK on the GitHub release `v1.0.0` (built by CI from
-commit `8014de6`), web app live at https://flyboy-byte.github.io/Voicestudio/ and checked there
-with a simulated mic. The Android app has still not been tried on a real phone.
+Status (2026-12-02): **Released: Reed Pipe 1.0.0 (`pitchpipe-v1.0.0`) and Voice Studio 1.1.0
+(`voicestudio-v1.1.0`)**, both built by CI from `9e06c8d` and signed on the owner's machine with the
+shared key. The web app is live from `main`. Neither Android app has been tried on a real phone, and
+the update install has never run. Voice Studio 1.0.0 (`v1.0.0`) has no updater.
 
-Next: test on a phone with earbuds, then fix what shows up as 1.0.1.
+Next: test both apps on a phone (pitch pipe sound and start speed, volume meter, an update from 1.1.0 to a later build), then fix what shows up.
 
 ## Open questions
 
