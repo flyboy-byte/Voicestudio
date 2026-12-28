@@ -163,7 +163,7 @@ class MainActivity : Activity(), TimelineActions {
 
     // ---------- Layout ----------
     private fun build(): View {
-        songTitle = text("Voice Studio", 22f, bold = true).oneLine().apply {
+        songTitle = text("Voice Recorder", 22f, bold = true).oneLine().apply {
             setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_down, 0)
             gravity = Gravity.CENTER_VERTICAL
             minHeight = dp(48)
@@ -263,8 +263,8 @@ class MainActivity : Activity(), TimelineActions {
 
         ruler = RulerView(this, s, this)
         lanes = column()
-        val add = button("+  Add a voice") { addVoice() }.apply { background = pressable(0, 10, Palette.LINE); setTextColor(Palette.DIM) }
-        val hint = text("Wear earbuds so the other voices stay out of your mic.", 14f, Palette.DIM).apply { gravity = Gravity.CENTER; setPadding(0, dp(10), 0, dp(12)) }
+        val add = button("+  Add a track") { addVoice() }.apply { background = pressable(0, 10, Palette.LINE); setTextColor(Palette.DIM) }
+        val hint = text("Wear earbuds so the other tracks stay out of your mic.", 14f, Palette.DIM).apply { gravity = Gravity.CENTER; setPadding(0, dp(10), 0, dp(12)) }
         val addBox = column(add).apply { setPadding(0, dp(8), 0, 0) }
         lanesScroll = ScrollView(this).apply { addView(column(lanes, addBox, hint)) }
         legend = LinearLayout(this)
@@ -296,11 +296,11 @@ class MainActivity : Activity(), TimelineActions {
         startButton = iconButton(R.drawable.ic_start, "Back to start") { seekTo(0.0) }.apply { background = pressable(Palette.RAISED, 30) }
         playButton = iconButton(R.drawable.ic_play, "Play") { togglePlay() }.apply { background = pressable(Palette.RAISED, 30) }
         recordDot = View(this)
-        recordLabel = text("Sing", 18f, -1, true).oneLine()
+        recordLabel = text("Record", 18f, -1, true).oneLine()
         recordFrom = text("", 13f, -1, true)
         val record = LinearLayout(this).apply {
             gravity = Gravity.CENTER
-            background = pressable(Palette.REC, 30)
+            background = pressable(Palette.REC, 14)
             isClickable = true
             isFocusable = true
             setPadding(dp(16), 0, dp(16), 0)
@@ -319,7 +319,7 @@ class MainActivity : Activity(), TimelineActions {
         }
         val footer = column(times, transport).apply {
             setPadding(dp(12), dp(6), dp(12), dp(10))
-            setBackgroundColor(0xFF0C0C14.toInt())
+            setBackgroundColor(0xFF0B0B0B.toInt())
         }
 
         val page = column(header, chips, recPanel, viewBar)
@@ -515,7 +515,7 @@ class MainActivity : Activity(), TimelineActions {
     internal fun startNewSong() {
         if (!ready || s.recording != null) return
         if (s.takes.all { it == null } && s.song.lyrics.isEmpty()) {
-            say("This song is still empty. Sing away.")
+            say("This song is still empty. Press record.")
             return
         }
         val last = s.song.id
@@ -530,8 +530,8 @@ class MainActivity : Activity(), TimelineActions {
         stopPlayback()
         val used = s.song.tracks.map { it.name }
         var n = s.song.tracks.size + 1
-        while ("Voice $n" in used) n++
-        s.song.tracks.add(Track("Voice $n"))
+        while ("Track $n" in used) n++
+        s.song.tracks.add(Track("Track $n"))
         s.takes.add(null)
         s.selected = s.takes.size - 1
         save()
@@ -624,15 +624,15 @@ class MainActivity : Activity(), TimelineActions {
                 setPadding(0, 0, 0, 0)
                 minHeight = 0
                 typeface = Typeface.DEFAULT_BOLD
-                background = pressable(if (value) fill else Palette.RAISED, 9)
-                setTextColor(if (value) Palette.BG else Palette.TEXT)
+                background = pressable(if (value) fill else 0, 9)
+                setTextColor(if (value) Palette.BG else Palette.DIM)
                 contentDescription = "$description ${t.name}" + if (value) ", on" else ""
                 isEnabled = !recording
             }
             val mute = toggle("M", t.muted, Palette.WARN, "Mute") { t.muted = !t.muted }
             val solo = toggle("S", t.solo, Palette.GO, "Solo") { t.solo = !t.solo }
             val more = iconButton(R.drawable.ic_more, "Settings for ${t.name}") { select(i); voiceSheet(i) }.apply {
-                background = pressable(Palette.RAISED, 9)
+                background = pressable(0, 9)
                 minimumWidth = 0
                 minimumHeight = 0
                 isEnabled = !recording
@@ -647,7 +647,7 @@ class MainActivity : Activity(), TimelineActions {
             val card = column(head)
             card.addView(wave, LinearLayout.LayoutParams(MATCH_PARENT, dp(42)).apply { topMargin = dp(2) })
             card.setPadding(dp(8), dp(5), dp(8), dp(6))
-            card.background = shape(if (i == s.selected) 0xFF1F1F30.toInt() else Palette.CARD, 14, if (i == s.selected) color else 0, 2)
+            card.background = shape(if (i == s.selected) 0xFF151515.toInt() else Palette.CARD, 10, if (i == s.selected) color else 0)
             lanes.addView(card, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(6) })
 
             val key = button(t.name) { if (i == s.selected) voiceSheet(i) else select(i) }.apply {
@@ -691,7 +691,7 @@ class MainActivity : Activity(), TimelineActions {
         if (!ready) return
         val recording = s.recording != null
         val t = s.song.tracks[s.selected]
-        val label = if (recording) "Stop" else (if (s.takes[s.selected] != null) "Re-sing " else "Sing ") + t.name
+        val label = if (recording) "Stop" else (if (s.takes[s.selected] != null) "Redo " else "Record ") + t.name
         val from = if (!recording && s.playhead > 0.05) "from " + formatTime(s.playhead) else ""
         val key = "$label|$from|$playing"
         if (key == shownTransport) return
@@ -866,7 +866,7 @@ class MainActivity : Activity(), TimelineActions {
             return
         }
         if (s.takes.all { it == null }) {
-            say("Sing a part first.")
+            say("Record something first.")
             return
         }
         engine.stopTone()
@@ -901,7 +901,7 @@ class MainActivity : Activity(), TimelineActions {
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
         if (code != ASK_MIC) return
         if (results.firstOrNull() == PackageManager.PERMISSION_GRANTED) beginRecording()
-        else say("Voice Studio needs the microphone to record.", "Settings") {
+        else say("Voice Recorder needs the microphone to record.", "Settings") {
             startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", packageName, null)))
         }
     }
@@ -1105,7 +1105,7 @@ class MainActivity : Activity(), TimelineActions {
         if (r.take.level > 0.98f) clippedAt = now
         recHint.text = when {
             clippedAt > 0 && now - clippedAt < 1500 -> "Too loud. Back away from the mic a little."
-            noEarbuds -> "No earbuds found: the other voices will leak into this take."
+            noEarbuds -> "No earbuds found: the other tracks will leak into this take."
             else -> ""
         }
         renderTransport()

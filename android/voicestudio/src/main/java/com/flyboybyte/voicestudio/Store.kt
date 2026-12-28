@@ -118,7 +118,7 @@ class Store(private val root: File) {
             return song
         } catch (e: Exception) {
             folder.deleteRecursively()
-            throw IOException("That is not a Voice Studio song file.", e)
+            throw IOException("That is not a Voice Recorder song file.", e)
         }
     }
 }

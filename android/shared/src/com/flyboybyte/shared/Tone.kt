@@ -6,7 +6,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/** The pitch pipe's sound: a reed-like tone that loops with no click. */
+/** The pitch pipe's sound: a soft reed tone that loops with no click. */
 object Tone {
     const val RATE = 44100
     const val A4 = 440.0
@@ -17,9 +17,9 @@ object Tone {
 
     fun hz(midi: Double, a4: Double = A4) = a4 * 2.0.pow((midi - 69) / 12)
 
-    private val REED = doubleArrayOf(1.0, 0.7, 0.55, 0.35, 0.25, 0.15, 0.1)
+    private val REED = doubleArrayOf(1.0, 0.35, 0.16, 0.06, 0.02)
 
-    /** A whole number of cycles, bright like a reed so it carries over a room. */
+    /** A whole number of cycles, mostly the note itself, with just enough overtones to sound like a reed. */
     fun loop(rate: Int, midi: Int, a4: Double = A4): FloatArray {
         val hz = hz(midi.toDouble(), a4)
         val cycles = max(1, hz.roundToInt())
@@ -32,7 +32,7 @@ object Tone {
         }
         var peak = 0f
         for (v in out) peak = max(peak, abs(v))
-        for (i in out.indices) out[i] *= 0.8f / peak
+        for (i in out.indices) out[i] *= 0.65f / peak
         return out
     }
 

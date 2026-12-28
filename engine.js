@@ -299,8 +299,8 @@ const Engine = (() => {
     toneToken++;
     if (!tone) return;
     const { src, gain } = tone;
-    gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
-    src.stop(ctx.currentTime + 0.4);
+    gain.gain.setTargetAtTime(0, ctx.currentTime, 0.07);
+    src.stop(ctx.currentTime + 0.5);
     tone = null;
   }
   async function playTone(midi, hold) {
@@ -314,7 +314,7 @@ const Engine = (() => {
     const src = ctx.createBufferSource(), gain = ctx.createGain();
     src.buffer = buf; src.loop = true;
     gain.gain.value = 0;
-    gain.gain.setTargetAtTime(1, ctx.currentTime, 0.03);
+    gain.gain.setTargetAtTime(1, ctx.currentTime, 0.05);
     src.connect(gain).connect(ctx.destination);
     src.start();
     tone = { src, gain };

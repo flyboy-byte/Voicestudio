@@ -484,8 +484,8 @@ function clickBar(rate, bpm, beats) {
   return out;
 }
 
-// A seamless loop for the pitch pipe: a whole number of cycles, bright like a reed so it carries.
-const REED = [1, 0.7, 0.55, 0.35, 0.25, 0.15, 0.1];
+// A seamless loop for the pitch pipe: a whole number of cycles, mostly the note itself, with just enough overtones to sound like a reed.
+const REED = [1, 0.35, 0.16, 0.06, 0.02];
 function toneLoop(rate, midi) {
   const hz = midiToHz(midi);
   const cycles = Math.max(1, Math.round(hz));
@@ -497,7 +497,7 @@ function toneLoop(rate, midi) {
   }
   let peak = 0;
   for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(out[i]));
-  for (let i = 0; i < n; i++) out[i] *= 0.8 / peak;
+  for (let i = 0; i < n; i++) out[i] *= 0.65 / peak;
   return out;
 }
 
@@ -555,7 +555,7 @@ function findDelay(rec, rate, minMs, maxMs) {
 }
 
 // ---------- Song model (shared with Android; saved as song.json) ----------
-const DEFAULT_NAMES = ['Lead', 'Tenor', 'Voice 3', 'Voice 4'];
+const DEFAULT_NAMES = ['Track 1', 'Track 2', 'Track 3', 'Track 4'];
 const MAX_TRACKS = 8;
 
 function newTrack(name) {
@@ -581,7 +581,7 @@ function normalizeSong(raw) {
     tracks: list.map((t, i) => {
       const s = t && typeof t === 'object' ? t : {};
       return {
-        name: str(s.name, DEFAULT_NAMES[i] || 'Voice ' + (i + 1), 30),
+        name: str(s.name, DEFAULT_NAMES[i] || 'Track ' + (i + 1), 30),
         volume: num(s.volume, 1, 0, 1.5), pan: num(s.pan, 0, -1, 1),
         muted: s.muted === true, solo: s.solo === true,
         nudgeMs: Math.round(num(s.nudgeMs, 0, -10000, 600000)),

@@ -113,7 +113,7 @@ class RulerView(context: Context, s: Session, actions: TimelineActions) : Timeli
         val loopA = s.loop.a
         val loopB = s.loop.b
         if (loopA != null && loopB != null) {
-            paint.color = if (s.loop.on) 0x553ECF8E else 0x18FFFFFF
+            paint.color = if (s.loop.on) 0x55E0B24A else 0x18FFFFFF
             canvas.drawRect(x(loopA), 0f, x(loopB), h, paint)
         }
         val step = doubleArrayOf(0.5, 1.0, 2.0, 5.0, 10.0, 15.0, 30.0, 60.0, 120.0).firstOrNull { it / len * width >= 52 * d } ?: 300.0
@@ -162,7 +162,7 @@ class WaveView(context: Context, s: Session, actions: TimelineActions, private v
         val loopA = s.loop.a
         val loopB = s.loop.b
         if (s.loop.on && loopA != null && loopB != null) {
-            paint.color = 0x143ECF8E
+            paint.color = 0x14E0B24A
             canvas.drawRect(x(loopA), 0f, x(loopB), h, paint)
         }
         val recording = s.recording
@@ -175,7 +175,7 @@ class WaveView(context: Context, s: Session, actions: TimelineActions, private v
             paint.color = Palette.DIM
             paint.textSize = 13 * d
             paint.textAlign = Paint.Align.CENTER
-            canvas.drawText(if (index == s.selected) "Press the red button to sing this part" else "Empty. Tap to choose", width / 2f, h / 2 - 5 * d, paint)
+            canvas.drawText(if (index == s.selected) "Press the red button to record" else "Empty", width / 2f, h / 2 - 5 * d, paint)
             paint.textAlign = Paint.Align.LEFT
         } else {
             paint.color = Palette.voice(index)
@@ -216,7 +216,7 @@ class RollView(context: Context, s: Session, actions: TimelineActions) : Timelin
     }
 
     init {
-        contentDescription = "Notes sung by each voice over time"
+        contentDescription = "Notes in each track over time"
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -246,7 +246,7 @@ class RollView(context: Context, s: Session, actions: TimelineActions) : Timelin
             val key = Math.floorMod(m - s.song.keyNote, 12) == 0
             val top = y(m.toDouble()) - row / 2
             if (natural) { paint.color = 0x08FFFFFF; canvas.drawRect(inset, top, w, top + row, paint) }
-            if (key) { paint.color = 0x223ECF8E; canvas.drawRect(inset, top, w, top + row, paint) }
+            if (key) { paint.color = 0x22E0B24A; canvas.drawRect(inset, top, w, top + row, paint) }
             if (if (row >= 11 * d) natural else Math.floorMod(m, 12) == 0) {
                 paint.color = if (key) Palette.GO else Palette.DIM
                 canvas.drawText(Dsp.noteName(m.toDouble()), 5 * d, y(m.toDouble()) + 4 * d, paint)
