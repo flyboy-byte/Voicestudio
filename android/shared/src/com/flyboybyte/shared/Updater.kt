@@ -124,6 +124,9 @@ class Updater(private val context: Context, private val repo: String, private va
             return best
         }
 
+        /** Names the receiver itself: a receiver with no filter in the manifest never gets an intent that only names the app. */
+        internal fun statusIntent(context: Context) = Intent(context, UpdateReceiver::class.java).setAction(ACTION)
+
         fun sha256(file: File): String {
             val md = MessageDigest.getInstance("SHA-256")
             file.inputStream().use { input ->
@@ -177,17 +180,17 @@ class Updater(private val context: Context, private val repo: String, private va
         }
     }
 
-    private fun connect(url: String): HttpURLConnection {
+    private fun connect(url: String, accept: String = "application/vnd.github+json"): HttpURLConnection {
         val c = URL(url).openConnection() as HttpURLConnection
         c.connectTimeout = 10000
         c.readTimeout = 20000
         c.setRequestProperty("User-Agent", context.packageName + "/" + version)
-        c.setRequestProperty("Accept", "application/vnd.github+json")
+        c.setRequestProperty("Accept", accept)
         return c
     }
 
-    private fun get(url: String): String {
-        val c = connect(url)
+    private fun get(url: String, accept: String = "application/vnd.github+json"): String {
+        val c = connect(url, accept)
         try {
             when (c.responseCode) {
                 200 -> return c.inputStream.bufferedReader().use { it.readText() }
@@ -218,7 +221,7 @@ class Updater(private val context: Context, private val repo: String, private va
                 download(update.apkUrl, file, update.bytes) { p -> set(State.Downloading(p)) }
                 set(State.Verifying)
                 update.sha256Url?.let {
-                    val expected = get(it).trim().split(Regex("\\s+")).first().lowercase()
+                    val expected = get(it, "*/*").trim().split(Regex("\\s+")).first().lowercase()
                     if (expected != sha256(file)) throw IOException("The download is damaged. Try again.")
                 }
                 verify(file)?.let { throw IOException(it) }
@@ -257,9 +260,8 @@ class Updater(private val context: Context, private val repo: String, private va
     private fun download(url: String, to: File, expected: Long, progress: (Int) -> Unit) {
         var address = url
         repeat(5) {
-            val c = connect(address)
+            val c = connect(address, "application/octet-stream")
             c.instanceFollowRedirects = false
-            c.setRequestProperty("Accept", "application/octet-stream")
             try {
                 when (c.responseCode) {
                     200 -> {
@@ -306,7 +308,7 @@ class Updater(private val context: Context, private val repo: String, private va
                 file.inputStream().use { it.copyTo(out) }
                 session.fsync(out)
             }
-            val intent = Intent(ACTION).setPackage(app.packageName)
+            val intent = statusIntent(app)
             val pending = PendingIntent.getBroadcast(app, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
             session.commit(pending.intentSender)
         }

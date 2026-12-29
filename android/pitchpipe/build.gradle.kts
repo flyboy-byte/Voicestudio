@@ -10,8 +10,8 @@ android {
         applicationId = "com.flyboybyte.pitchpipe"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
     }
 
     // Signing comes from the environment so no key or password is ever in the repo.
