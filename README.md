@@ -25,4 +25,6 @@ way the notes go up.
 ---
 
 Early days: the Android apps pass their tests on a computer but have not been checked properly on a
-phone yet. MP3 export uses [LAME](https://lame.sourceforge.net) (LGPL).
+phone yet.
+
+Licensed under [GPL-3.0](LICENSE). MP3 export uses [LAME](https://lame.sourceforge.net) (LGPL).

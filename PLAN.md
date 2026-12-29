@@ -28,10 +28,10 @@ Next: test both apps on a phone (pitch pipe sound and start speed, volume meter,
 |---|---|
 | Does the app work on a phone: record, timing, pitch pipe, MP3, share? | Not confirmed |
 | Does the pitch pipe layout match the one the owner uses? | C to C only (F to F dropped 2026-12-01, owner: not needed) |
-| Licence for the project's own code | None chosen |
 
 ## Decisions
 
+- 2026-12-29: The project is licensed GPL-3.0 (owner's choice); LAME and lamejs stay LGPL.
 - 2026-12-28: The recorder is now "Simple Multi-Track Voice Recorder" (on the phone: "Voice Recorder"),
   a general multi-track recorder, not a singing app. The pitch pipe is "Pitch Pipe". App ids, release
   tags, the song file format and code names keep the old words so updates and old songs still work.
@@ -71,5 +71,4 @@ Next: test both apps on a phone (pitch pipe sound and start speed, volume meter,
 
 - Anything needing a real phone or real earbuds (see the README status table).
 - Video of each part, pitch correction, a guide voice from a score.
-- No licence file.
 - The app ID is not registered under Android developer verification.
