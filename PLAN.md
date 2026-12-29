@@ -1,9 +1,9 @@
 # Plan
 
-Status (2026-12-28): **Released: Pitch Pipe 1.1.0 (`pitchpipe-v1.1.0`) and Voice Recorder 1.2.0
-(`voicestudio-v1.2.0`)**, built and signed by CI from `06f4011` with the owner's release key (same
-signer as 1.0.0 and 1.1.0, so they update in place). The web app is live from `main`. Neither Android
-app has been tried on a real phone, and the update install has never run.
+Status (2026-12-28): **Released: Pitch Pipe 1.1.1 and Voice Recorder 1.2.1**, built and signed by CI from
+`eb86144`. They fix in-app updating: every earlier build sent Android's install answer to nobody (the
+status intent only named the package and the receiver has no filter), so those need one install by hand.
+A successful in-app update has not been seen on a phone yet.
 
 Next: test both apps on a phone (pitch pipe sound and start speed, volume meter, an update from 1.1.0 to a later build), then fix what shows up.
 
