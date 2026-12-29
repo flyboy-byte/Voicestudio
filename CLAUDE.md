@@ -56,13 +56,14 @@ The web app is GitHub Pages serving `main` from the root, so merging to `main` p
 the cache name in `sw.js` only if a file is removed or renamed.
 
 For Android, per app: raise `versionCode` and `versionName` in its `build.gradle.kts`, let CI run
-on `main`, take `<module>-release-unsigned.apk` from that run, sign it on the owner's machine with
-their release key, check it with `apksigner verify --print-certs`, and attach it to a full (not
+on `main` (it signs the release APKs with the owner's release key, kept in GitHub secrets
+`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` since 2026-12-28 at their request), take
+`<module>-release.apk` from that run, check it with `apksigner verify --print-certs`, and attach it to a full (not
 pre-) release tagged `voicestudio-v<versionName>` or `pitchpipe-v<versionName>`, with the APK
 named `VoiceRecorder-<versionName>.apk` or `PitchPipe-<versionName>.apk` and a `.sha256` file beside it
 (`sha256sum` format). The apps find updates by that tag prefix and the `.apk`/`.sha256` names, so
 keep them exact. Old `v1.0.0` (Voice Studio 1.0.0) predates the updater. The key and its passwords never go into the
-repo, CI or chat. Ask the owner before releasing.
+repo or chat. Ask the owner before releasing.
 
 ## Architecture
 
