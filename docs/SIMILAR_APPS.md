@@ -13,9 +13,9 @@ summary. None of these apps was installed or tried.
 Store reviews of the video a cappella apps often complain that auto-sync puts takes out of time,
 mostly with Bluetooth earbuds. Those reviews are largely from 2017 to 2020.
 
-## Where Voice Studio stands
+## Where Voice Recorder stands
 
-| Feature seen elsewhere | Voice Studio |
+| Feature seen elsewhere | Voice Recorder |
 |---|---|
 | Overdubbing, mute, solo, pan, volume | Yes |
 | Latency test | Yes |

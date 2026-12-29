@@ -7,16 +7,36 @@ the update install has never run. Voice Studio 1.0.0 (`v1.0.0`) has no updater.
 
 Next: test both apps on a phone (pitch pipe sound and start speed, volume meter, an update from 1.1.0 to a later build), then fix what shows up.
 
+## What has been tested
+
+| | Part | How far |
+|---|---|---|
+| ✅ | Web app | Automated run in desktop Chrome with a simulated mic: recording, redoing a section, undo, loop, export, song files, reload |
+| ✅ | Audio maths and file formats | Unit tests on both versions, including opening a web song file in the Android code |
+| ✅ | Android screens | Opened and pressed through by a test on the build machine (Android 8.0 and 15 profiles) |
+| 🚧 | Android on a real phone | Recording, playback, timing, pitch pipe sound, sharing and saving have not been tried yet |
+| 🚧 | Timing with real earbuds | Needs ears, on both versions. Bluetooth is the likely weak spot |
+| 🚧 | iPhone, Safari and Firefox | Not tried |
+| ✅ | Pitch Pipe: Keys, hold, keep, slide, volume meter | Pressed through by a test on the build machine |
+| ✅ | Pitch Pipe: Tone is in tune | Test checks every key's pitch to within 3 cents |
+| 🚧 | Pitch Pipe: Sound on a real phone | Loudness, start speed and the fade have not been heard yet |
+| 🚧 | Pitch Pipe: Installing an update | Update check, download and install are written and tested without a phone only for the parts that do not need one |
+
 ## Open questions
 
 | Question | Current default |
 |---|---|
 | Does the app work on a phone: record, timing, pitch pipe, MP3, share? | Not confirmed |
 | Does the pitch pipe layout match the one the owner uses? | C to C only (F to F dropped 2026-12-01, owner: not needed) |
-| Licence for the project's own code | None chosen |
 
 ## Decisions
 
+- 2026-12-29: The project is licensed GPL-3.0 (owner's choice); LAME and lamejs stay LGPL.
+- 2026-12-28: The recorder is now "Simple Multi-Track Voice Recorder" (on the phone: "Voice Recorder"),
+  a general multi-track recorder, not a singing app. The pitch pipe is "Pitch Pipe". App ids, release
+  tags, the song file format and code names keep the old words so updates and old songs still work.
+- 2026-12-28: README stays short: what the apps are and pictures. No build steps; the tested/untested
+  table lives here.
 - 2026-12-01: Two apps, one repo. Reed Pipe is its own Android app (`com.flyboybyte.pitchpipe`,
   name "Reed Pipe" chosen by Claude; label is in `pitchpipe/src/main/res/values/res.xml`).
   Shared code is a source folder compiled into both, not a library.
@@ -51,5 +71,4 @@ Next: test both apps on a phone (pitch pipe sound and start speed, volume meter,
 
 - Anything needing a real phone or real earbuds (see the README status table).
 - Video of each part, pitch correction, a guide voice from a score.
-- No licence file.
 - The app ID is not registered under Android developer verification.

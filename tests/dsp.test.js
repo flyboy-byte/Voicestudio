@@ -128,13 +128,13 @@ test('MP3 export decodes back to the same note and length', async (t) => {
   assert.ok(Math.abs(D.detectPitch(pcm.subarray(RATE / 2, RATE), RATE) - 57) < 0.1);
 });
 
-test('pitch pipe tone is loud, in tune and loops cleanly', () => {
+test('pitch pipe tone is at a set level, in tune and loops cleanly', () => {
   for (const midi of [60, 65, 72, 77]) {
     const x = D.toneLoop(RATE, midi);
     const long = new Float32Array(RATE / 5);
     for (let i = 0; i < long.length; i++) long[i] = x[i % x.length];
     assert.ok(Math.abs(D.detectPitch(long, RATE) - midi) < 0.06, 'pitch ' + midi);
-    assert.ok(Math.abs(Math.max(...x) - 0.8) < 0.05 || Math.abs(Math.min(...x) + 0.8) < 0.05);
+    assert.ok(Math.abs(Math.max(...x) - 0.65) < 0.05 || Math.abs(Math.min(...x) + 0.65) < 0.05);
     // the jump where the loop restarts is no bigger than any other step in the wave
     let step = 0;
     for (let i = 1; i < x.length; i++) step = Math.max(step, Math.abs(x[i] - x[i - 1]));

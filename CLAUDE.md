@@ -7,14 +7,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Two apps in one repo, both black ("pitch pipe" look), both small, both updating themselves from
 GitHub releases.
 
-- **Voice Studio**: one person records several vocal parts over each other and exports the mix.
+- **Voice Recorder** (full name "Simple Multi-Track Voice Recorder"; code still says voicestudio): record tracks over each other and export the mix. Call them tracks, and do not word it as a singing app.
   A web app (plain files at the repo root, no build step) and a native Android app
   (`android/voicestudio`) with the same features and layout.
-- **Reed Pipe**: only a chromatic pitch pipe (`android/pitchpipe`, Android only). Must open fast.
+- **Pitch Pipe**: only a chromatic pitch pipe (`android/pitchpipe`, Android only). Must open fast.
 - `android/shared/src` is compiled into both apps: `Updater`, `VolumeMeter`, `PipeWheel`, `Tone`, `Look`.
 
-Read `PLAN.md` for current state, open questions and decisions. `README.md` has the tested/untested
-status table; keep it accurate.
+Read `PLAN.md` for current state, open questions and decisions. It also has the tested/untested status table; keep it
+accurate. `README.md` stays short: what the apps are and pictures, no build steps.
 
 ## Constraints
 
@@ -27,6 +27,8 @@ status table; keep it accurate.
   send them the APK.
 
 ## Commands
+
+Android builds need JDK 21, Android SDK platform 36, NDK 27.1.12297006 and CMake 3.22.1.
 
 ```sh
 python3 -m http.server 8000                       # web app, then http://localhost:8000
@@ -57,7 +59,7 @@ For Android, per app: raise `versionCode` and `versionName` in its `build.gradle
 on `main`, take `<module>-release-unsigned.apk` from that run, sign it on the owner's machine with
 their release key, check it with `apksigner verify --print-certs`, and attach it to a full (not
 pre-) release tagged `voicestudio-v<versionName>` or `pitchpipe-v<versionName>`, with the APK
-named `VoiceStudio-<versionName>.apk` or `ReedPipe-<versionName>.apk` and a `.sha256` file beside it
+named `VoiceRecorder-<versionName>.apk` or `PitchPipe-<versionName>.apk` and a `.sha256` file beside it
 (`sha256sum` format). The apps find updates by that tag prefix and the `.apk`/`.sha256` names, so
 keep them exact. Old `v1.0.0` (Voice Studio 1.0.0) predates the updater. The key and its passwords never go into the
 repo, CI or chat. Ask the owner before releasing.

@@ -84,7 +84,7 @@ class MainActivity : Activity() {
 
         root.addView(UpdateBanner(this, updater), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = dp(8) })
         val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        top.addView(label("Reed Pipe", 18f, Look.TEXT, true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        top.addView(label("Pitch Pipe", 18f, Look.TEXT, true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
         top.addView(label("Settings", 15f, Look.DIM).apply {
             setPadding(dp(12), dp(10), dp(4), dp(10))
             setOnClickListener { settings() }

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Reed Pipe</string>
+    <string name="app_name">Pitch Pipe</string>
     <color name="bg">#000000</color>
     <color name="accent">#E0B24A</color>
     <style name="App" parent="@android:style/Theme.Material.NoActionBar">

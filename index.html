@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Sing every part of a harmony yourself. Records, lines up and mixes your voices on your own device.">
-<title>Voice Studio</title>
+<meta name="description" content="A simple multi-track recorder. Record one track, play it back while you record the next, and export the mix.">
+<title>Voice Recorder</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -13,7 +13,7 @@
 <body>
 <header>
   <div class="titleRow">
-    <button id="songBtn" class="title"><span id="songName">Voice Studio</span><i data-icon="down"></i></button>
+    <button id="songBtn" class="title"><span id="songName">Voice Recorder</span><i data-icon="down"></i></button>
     <button id="menuBtn" class="icon" aria-label="Menu"><i data-icon="more"></i></button>
   </div>
   <div class="actions">
@@ -62,8 +62,8 @@
     <div id="legend"></div>
     <canvas id="roll"></canvas>
   </div>
-  <button id="addVoice" class="ghost"><i data-icon="plus"></i>Add a voice</button>
-  <p class="hint">Wear earbuds so the other voices stay out of your mic.</p>
+  <button id="addVoice" class="ghost"><i data-icon="plus"></i>Add a track</button>
+  <p class="hint">Wear earbuds so the other tracks stay out of your mic.</p>
 </main>
 
 <div id="toast" role="status" hidden><span></span><button></button></div>
@@ -73,7 +73,7 @@
   <div class="transport">
     <button id="startBtn" class="round" aria-label="Back to start"><i data-icon="start"></i></button>
     <button id="playBtn" class="round" aria-label="Play"><i data-icon="play"></i></button>
-    <button id="recBtn" class="record"><b></b><span id="recLabel">Sing</span></button>
+    <button id="recBtn" class="record"><b></b><span id="recLabel">Record</span></button>
   </div>
 </footer>
 

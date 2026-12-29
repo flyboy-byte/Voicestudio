@@ -58,7 +58,7 @@ class Pipe {
             track.write(data, 0, data.size)
             track.setLoopPoints(0, data.size, -1)
             val fade = track.createVolumeShaper(
-                VolumeShaper.Configuration.Builder().setDuration(30).setCurve(floatArrayOf(0f, 1f), floatArrayOf(0f, 1f)).build(),
+                VolumeShaper.Configuration.Builder().setDuration(90).setCurve(floatArrayOf(0f, 1f), floatArrayOf(0f, 1f)).build(),
             )
             track.play()
             fade.apply(VolumeShaper.Operation.PLAY)

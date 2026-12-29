@@ -333,7 +333,7 @@ object Dsp {
         return out
     }
 
-    /** A seamless loop for the pitch pipe: a whole number of cycles, bright like a reed so it carries. */
+    /** A seamless loop for the pitch pipe: a whole number of cycles, soft, with a few reed overtones. */
     fun toneLoop(rate: Int, midi: Int): FloatArray = com.flyboybyte.shared.Tone.loop(rate, midi)
 
     // ---------- Sync ----------

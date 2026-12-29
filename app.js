@@ -106,7 +106,7 @@ async function newSong() {
 // The header button: nothing is lost, because the song being left is already saved.
 async function startNewSong() {
   if (rec) return;
-  if (!takes.some(Boolean) && !song.lyrics) { toast('This song is still empty. Sing away.'); return; }
+  if (!takes.some(Boolean) && !song.lyrics) { toast('This song is still empty. Press record.'); return; }
   const last = song.id;
   await newSong();
   toast('New song. The last one is under Songs.', 'Go back', async () => {
@@ -202,11 +202,11 @@ function drawRuler() {
   const v = span();
   const x = (t) => (t - v.a) / v.len * w;
   if (loop.a !== null && loop.b !== null) {
-    g.fillStyle = loop.on ? '#3ecf8e55' : '#ffffff18';
+    g.fillStyle = loop.on ? '#e0b24a55' : '#ffffff18';
     g.fillRect(x(loop.a), 0, x(loop.b) - x(loop.a), h);
   }
   const step = [0.5, 1, 2, 5, 10, 15, 30, 60, 120].find((s) => s / v.len * w >= 52) || 300;
-  g.fillStyle = '#9c9cb8'; g.font = '11px system-ui';
+  g.fillStyle = '#9a968d'; g.font = '11px system-ui';
   for (let t = Math.ceil(v.a / step) * step; t < v.a + v.len; t += step) {
     if (t < 0) continue;
     g.fillRect(x(t), h - 8, 1, 8);
@@ -228,7 +228,7 @@ function drawLane(i) {
   g.fillStyle = '#ffffff10';
   g.fillRect(0, h / 2, w, 1);
   if (loop.on && loop.a !== null) {
-    g.fillStyle = '#3ecf8e14';
+    g.fillStyle = '#e0b24a14';
     g.fillRect((loop.a - v.a) / v.len * w, 0, (loop.b - loop.a) / v.len * w, h);
   }
   if (rec && rec.index === i) {
@@ -241,8 +241,8 @@ function drawLane(i) {
     return;
   }
   if (!data) {
-    g.fillStyle = '#9c9cb8'; g.font = '13px system-ui'; g.textAlign = 'center';
-    g.fillText(i === selected ? 'Press the red button to sing this part' : 'Empty — tap to choose', w / 2, h / 2 - 6);
+    g.fillStyle = '#9a968d'; g.font = '13px system-ui'; g.textAlign = 'center';
+    g.fillText(i === selected ? 'Press the red button to record' : 'Empty', w / 2, h / 2 - 6);
     g.textAlign = 'left';
     return;
   }
@@ -287,8 +287,8 @@ function drawRoll() {
     const natural = [0, 2, 4, 5, 7, 9, 11].includes(((m % 12) + 12) % 12);
     if (natural) { g.fillStyle = '#ffffff08'; g.fillRect(left, y(m) - row / 2, w - left, row); }
     const isKey = (m - song.keyNote) % 12 === 0;
-    if (isKey) { g.fillStyle = '#3ecf8e22'; g.fillRect(left, y(m) - row / 2, w - left, row); }
-    if (row >= 11 ? natural : m % 12 === 0) { g.fillStyle = isKey ? '#3ecf8e' : '#9c9cb8'; g.fillText(DSP.noteName(m), 5, y(m) + 4); }
+    if (isKey) { g.fillStyle = '#e0b24a22'; g.fillRect(left, y(m) - row / 2, w - left, row); }
+    if (row >= 11 ? natural : m % 12 === 0) { g.fillStyle = isKey ? '#e0b24a' : '#9a968d'; g.fillText(DSP.noteName(m), 5, y(m) + 4); }
   }
   g.lineCap = g.lineJoin = 'round';
   const line = (points, color, width, alpha) => {
@@ -418,7 +418,7 @@ function renderTransport() {
   $('playBtn').setAttribute('aria-label', playing ? 'Pause' : 'Play');
   $('playBtn').disabled = $('startBtn').disabled = !!rec;
   const t = song.tracks[selected];
-  const label = rec ? 'Stop' : `${takes[selected] ? 'Re-sing' : 'Sing'} ${t.name}`;
+  const label = rec ? 'Stop' : `${takes[selected] ? 'Redo' : 'Record'} ${t.name}`;
   const from = !rec && playhead > 0.05 ? 'from ' + fmt(playhead) : '';
   const key = label + '|' + from;
   const box = $('recLabel');
@@ -509,7 +509,7 @@ function seek(t) {
 async function togglePlay() {
   if (rec || starting) return;
   if (Engine.position() !== null) { stopPlayback(); renderTransport(); draw(); return; }
-  if (!takes.some(Boolean)) { toast('Sing a part first.'); return; }
+  if (!takes.some(Boolean)) { toast('Record something first.'); return; }
   await Engine.ctx.resume();
   Engine.stopTone();
   if (playhead >= duration() - 0.05) playhead = 0;
@@ -690,6 +690,17 @@ try {
   if (localStorage.getItem('vs.pipeMode') === 'keep') pipeMode = 'keep';
 } catch (e) { /* private window */ }
 
+// A clockwise arrow inside the keys: going round that way, the notes get higher.
+function arrow() {
+  const d = document.createElement('div');
+  const r = 26.5, start = 118, end = 118 + 292;
+  const at = (deg, out = 0) => [50 + (r + out) * Math.cos(deg * Math.PI / 180), 50 + (r + out) * Math.sin(deg * Math.PI / 180)];
+  const e = end * Math.PI / 180;
+  const tip = [at(end)[0] - 5.5 * Math.sin(e), at(end)[1] + 5.5 * Math.cos(e)];
+  d.innerHTML = `<svg class="arrow" viewBox="0 0 100 100" aria-hidden="true"><path class="line" d="M${at(start)}A${r} ${r} 0 1 1 ${at(end)}"/><path d="M${tip}L${at(end, 3)}L${at(end, -3)}z"/></svg>`;
+  return d.firstChild;
+}
+
 function pitchSheet() {
   const wheel = el('div', { className: 'wheel' });
   let sounding = -1;
@@ -719,7 +730,7 @@ function pitchSheet() {
     const low = PIPE_LOW;
     const middle = el('div', { className: 'hub' }, el('b', { textContent: pitchClass(song.keyNote) }),
       el('small', { textContent: pipeMode === 'hold' ? 'hold a key' : 'tap a key' }));
-    wheel.replaceChildren(middle, ...Array.from({ length: 13 }, (_, k) => {
+    wheel.replaceChildren(arrow(), middle, ...Array.from({ length: 13 }, (_, k) => {
       const m = low + k;
       // pointer events play the moment a finger lands; a click with no pointer is the keyboard
       const key = button(pitchClass(m), (e) => { if (e.detail === 0) { startNote(m); setTimeout(endNote, 1500); } }, 'key');
@@ -867,7 +878,7 @@ async function setupSheet() {
     })),
     Engine.ctx.setSinkId ? heading('Play through') : null,
     Engine.ctx.setSinkId ? picker('audiooutput', cur.out, (v) => Engine.setDevices(Engine.devices().mic, v)) : null,
-    heading('Sync: lining your voice up with the playback'),
+    heading('Sync: lining your recording up with the playback'),
     note('Hold an earbud right against the mic, set the volume high, then measure. Do it again if you change earbuds.'),
     row(measure),
     slider(Engine.isMeasured() ? 'Delay (set)' : 'Delay (estimated)', 0, 900, 1, DSP.clamp(Engine.syncMs(), 0, 900), (v) => v + ' ms', (v) => Engine.setSync(v)),
@@ -880,7 +891,7 @@ function voiceSheet(i) {
   const t = song.tracks[i];
   document.documentElement.style.setProperty('--voice', COLORS[i]);
   const name = el('input', { type: 'text', value: t.name, maxLength: 30 });
-  name.setAttribute('aria-label', 'Voice name');
+  name.setAttribute('aria-label', 'Track name');
   name.onchange = () => { t.name = name.value.trim() || t.name; save(); render(); };
   const live = () => { Engine.applyMix(song); save(); render(); };
   const slow = () => { save(); draw(); restart(); };
@@ -908,7 +919,7 @@ function voiceSheet(i) {
       t.prev ? button('Undo last change', async () => { await undoTake(i); voiceSheet(i); }) : null,
       takes[i] ? button('Download', () => exportVoice(i)) : null,
       takes[i] ? button('Delete take', async () => { await setTake(i, null, 0); closeSheet(); toast('Take deleted.', 'Undo', () => undoTake(i)); }, 'danger') : null),
-    song.tracks.length > 1 ? row(button('Remove this voice', () => removeVoice(i), 'danger')) : null);
+    song.tracks.length > 1 ? row(button('Remove this track', () => removeVoice(i), 'danger')) : null);
 }
 
 async function removeVoice(i) {
@@ -928,8 +939,8 @@ $('addVoice').onclick = () => {
   stopPlayback();
   const used = song.tracks.map((t) => t.name);
   let n = song.tracks.length + 1;
-  while (used.includes('Voice ' + n)) n++;
-  song.tracks.push(DSP.newTrack('Voice ' + n));
+  while (used.includes('Track ' + n)) n++;
+  song.tracks.push(DSP.newTrack('Track ' + n));
   takes.push(null);
   selected = song.tracks.length - 1;
   save(); render();
@@ -1012,12 +1023,12 @@ async function exportVoice(i) {
   try {
     const data = await encodeAudio([voiceAudio(i)]);
     download(data, `${fileSafe(song.name)} - ${fileSafe(song.tracks[i].name)}.${format}`, MIME[format]);
-  } catch (e) { console.error(e); toast('Could not export that voice.'); }
+  } catch (e) { console.error(e); toast('Could not export that track.'); }
 }
 
 function exportSheet() {
   if (rec) return;
-  if (!takes.some(Boolean)) { toast('Sing a part first.'); return; }
+  if (!takes.some(Boolean)) { toast('Record something first.'); return; }
   let kind = 'mix', mine = selected;
   const who = el('select');
   who.setAttribute('aria-label', 'Which part is yours');
@@ -1031,7 +1042,7 @@ function exportSheet() {
       for (let i = 0; i < song.tracks.length; i++) {
         if (takes[i]) files.push({ name: `${i + 1} ${fileSafe(song.tracks[i].name)}.${format}`, data: await encodeAudio([voiceAudio(i)]) });
       }
-      return { data: DSP.zip(files), name: `${fileSafe(song.name)} - voices.zip`, type: 'application/zip' };
+      return { data: DSP.zip(files), name: `${fileSafe(song.name)} - tracks.zip`, type: 'application/zip' };
     }
     const m = renderMix(kind, mine);
     if (!m) return null;
@@ -1054,13 +1065,13 @@ function exportSheet() {
     });
   };
   openSheet('Export',
-    choice([['mix', 'Full mix'], ['split', 'My part left'], ['loud', 'My part louder'], ['without', 'Without my part'], ['stems', 'Each voice']], kind, (v) => {
+    choice([['mix', 'Full mix'], ['split', 'My part left'], ['loud', 'My part louder'], ['without', 'Without my part'], ['stems', 'Each track']], kind, (v) => {
       kind = v; who.hidden = v === 'mix' || v === 'stems';
     }),
     who,
     heading('Format'),
     choice([['mp3', 'MP3'], ['wav', 'WAV (lossless)']], format, (v) => { format = v; }),
-    note('The full mix follows your volume, pan, mute, solo and reverb. The “my part” choices make practice tracks for a singer.'),
+    note('The full mix follows your volume, pan, mute, solo and reverb. The “my part” choices make practice tracks for learning a part.'),
     row(button('Download', () => run(false), 'primary'), navigator.share ? button('Share', () => run(true)) : null));
 }
 
@@ -1105,7 +1116,7 @@ $('songInput').onchange = async (e) => {
     toast('Opened ' + meta.name);
   } catch (err) {
     console.error(err);
-    toast('That is not a Voice Studio song file.');
+    toast('That is not a Voice Recorder song file.');
   }
 };
 
@@ -1139,10 +1150,10 @@ async function songsSheet() {
 function helpSheet() {
   openSheet('How it works',
     note('1. Put on earbuds. Get your starting note from the pitch pipe.'),
-    note('2. Choose a voice and press the red button. Sing, then press Stop. Your next part plays over the ones you have.'),
-    note('3. Move the playhead and press the red button to re-sing just one phrase.'),
-    note('4. Balance the voices with M, S and ⋯, then Export.'),
-    note('If parts drift apart, open Sound setup and measure the delay once.'),
+    note('2. Choose a track and press the red button. Record, then press Stop. Your next track plays over the ones you have.'),
+    note('3. Move the playhead and press the red button to redo just one section.'),
+    note('4. Balance the tracks with M, S and ⋯, then Export.'),
+    note('If tracks drift apart, open Sound setup and measure the delay once.'),
     note('Nothing leaves your device. There are no accounts.'),
     note('MP3 export uses the LAME encoder through lamejs (lame.sourceforge.net), under the LGPL.'));
 }

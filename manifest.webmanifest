@@ -1,7 +1,7 @@
 {
-  "name": "Voice Studio",
-  "short_name": "Voice Studio",
-  "description": "Sing every part of a harmony yourself.",
+  "name": "Simple Multi-Track Voice Recorder",
+  "short_name": "Voice Recorder",
+  "description": "A simple multi-track recorder.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

@@ -34,8 +34,8 @@ object Palette {
     const val TEXT = 0xFFF1EDE4.toInt()
     const val DIM = 0xFF9A968D.toInt()
     const val REC = 0xFFFF4D5E.toInt()
-    const val GO = 0xFF3ECF8E.toInt()
-    const val ON_GO = 0xFF06281A.toInt()
+    const val GO = 0xFFE0B24A.toInt()
+    const val ON_GO = 0xFF1A1405.toInt()
     const val WARN = 0xFFFFC857.toInt()
     private val VOICES = intArrayOf(
         0xFFFFB454.toInt(), 0xFF58C4FF.toInt(), 0xFF7EE081.toInt(), 0xFFD99BFF.toInt(),

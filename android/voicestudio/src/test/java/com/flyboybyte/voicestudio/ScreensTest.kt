@@ -110,14 +110,14 @@ class ScreensTest {
         sheet("Loop", "loop") { press(it, "Start here (0:00.6)") }
         sheet("Lyrics", "lyrics")
         sheet(app.s.song.bpm.toString() + " bpm · count-in", "tempo")
-        sheet("Settings for Tenor", "voice") { press(it, "+10") }
+        sheet("Settings for Track 2", "voice") { press(it, "+10") }
         assertEquals(10, app.s.song.tracks[1].nudgeMs)
         sheet("Menu", "menu") { press(it, "How it works") }
         sheet(app.s.song.name, "songs")
 
-        press(screen, "Mute Lead")
+        press(screen, "Mute Track 1")
         assertTrue(app.s.song.tracks[0].muted)
-        press(screen, "+  Add a voice")
+        press(screen, "+  Add a track")
         assertEquals(5, app.s.takes.size)
 
         val first = app.s.song.id

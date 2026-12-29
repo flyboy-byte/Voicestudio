@@ -264,7 +264,7 @@ fun MainActivity.setupSheet() {
         picker(true, engine.micId) { engine.micId = it },
         heading("Play through"),
         picker(false, engine.outputId) { engine.outputId = it },
-        heading("Sync: lining your voice up with the playback"),
+        heading("Sync: lining your recording up with the playback"),
         note("Your phone's own timing is used automatically. If takes still drift, hold an earbud against the mic, turn the volume up and measure."),
         measure,
         slider(if (engine.syncMeasured) "Extra delay (set)" else "Extra delay", -250, 600, engine.syncMs.coerceIn(-250, 600), { "$it ms" }) { engine.syncMs = it },
@@ -277,7 +277,7 @@ fun MainActivity.setupSheet() {
 fun MainActivity.voiceSheet(i: Int) {
     if (s.recording != null) return
     val t = s.song.tracks.getOrNull(i) ?: return
-    val name = field(t.name, "Voice name").apply {
+    val name = field(t.name, "Track name").apply {
         onText { if (it.isNotBlank()) { t.name = it.trim().take(30); changed() } }
     }
     fun live() {
@@ -324,10 +324,10 @@ fun MainActivity.voiceSheet(i: Int) {
             if (t.prev == null) null else button("Undo last change") { undoTake(i) { voiceSheet(i) } },
         ),
         if (take == null) null else row(
-            button("Share this voice") { exportVoice(i) },
+            button("Share this track") { exportVoice(i) },
             button("Delete take", Style.DANGER) { setTake(i, null, 0) { sheet.dismiss(); say("Take deleted.", "Undo") { undoTake(i) } } },
         ),
-        if (s.song.tracks.size <= 1) null else button("Remove this voice", Style.DANGER) {
+        if (s.song.tracks.size <= 1) null else button("Remove this track", Style.DANGER) {
             if (t.file == null && t.prev?.file == null) { sheet.dismiss(); removeVoice(i) }
             else confirm("Remove ${t.name} and its recording? This cannot be undone.", "Remove") { sheet.dismiss(); removeVoice(i) }
         },
@@ -395,7 +395,7 @@ private fun MainActivity.build(snap: Snapshot, kind: String, mine: Int, format: 
     val folder = ShareProvider.folder(this)
     emptyFolder(folder)
     if (kind == "stems") {
-        val file = File(folder, "${fileSafe(snap.name)} - voices.zip")
+        val file = File(folder, "${fileSafe(snap.name)} - tracks.zip")
         ZipOutputStream(file.outputStream().buffered()).use { zip ->
             snap.takes.forEachIndexed { i, take ->
                 if (take == null) return@forEachIndexed
@@ -463,7 +463,7 @@ private fun MainActivity.exportVoice(i: Int) {
         File(folder, "${fileSafe(snap.name)} - ${fileSafe(snap.tracks[i].name)}.mp3").also {
             Codec.write(Codec.voice(Dsp.shift(snap.cleaned(i), snap.offset(i))), "mp3", it)
         }
-    }, "Could not export that voice.") { sheet.dismiss(); shareFile(it) }
+    }, "Could not export that track.") { sheet.dismiss(); shareFile(it) }
 }
 
 /** The format picked last time. */
@@ -472,7 +472,7 @@ private var exportFormat = "mp3"
 fun MainActivity.exportSheet() {
     if (s.recording != null) return
     if (s.takes.all { it == null }) {
-        say("Sing a part first.")
+        say("Record something first.")
         return
     }
     var kind = "mix"
@@ -489,14 +489,14 @@ fun MainActivity.exportSheet() {
     }
     open(
         "Export",
-        choice(listOf("mix" to "Full mix", "split" to "My part left", "loud" to "My part louder", "without" to "Without my part", "stems" to "Each voice"), kind, 2) {
+        choice(listOf("mix" to "Full mix", "split" to "My part left", "loud" to "My part louder", "without" to "Without my part", "stems" to "Each track"), kind, 2) {
             kind = it
             who.visibility = if (it == "mix" || it == "stems") View.GONE else View.VISIBLE
         },
         who,
         heading("Format"),
         choice(listOf("mp3" to "MP3", "m4a" to "M4A", "wav" to "WAV"), exportFormat, 3) { exportFormat = it },
-        note("MP3 plays everywhere. WAV is lossless and large. The “my part” choices make practice tracks for a singer."),
+        note("MP3 plays everywhere. WAV is lossless and large. The “my part” choices make practice tracks for learning a part."),
         row(button("Share", Style.PRIMARY) { run { shareFile(it) } }, button("Save to…") { run { saveAs(it) } }),
     )
 }
@@ -593,9 +593,9 @@ fun MainActivity.updatesSheet(found: Updater.Found? = null) {
 fun MainActivity.helpSheet() = open(
     "How it works",
     note("1. Put on earbuds. Get your starting note from the pitch pipe."),
-    note("2. Choose a voice and press the red button. Sing, then press Stop. Your next part plays over the ones you have."),
-    note("3. Move the playhead and press the red button to re-sing just one phrase."),
-    note("4. Balance the voices with M, S and ⋯, then Export."),
+    note("2. Choose a track and press the red button. Record, then press Stop. Your next track plays over the ones you have."),
+    note("3. Move the playhead and press the red button to redo just one section."),
+    note("4. Balance the tracks with M, S and ⋯, then Export."),
     note("If parts drift apart, open Sound setup and measure the delay once."),
     note("Your songs never leave your phone. There are no accounts. The only thing the app does online is look for updates on GitHub, and you can turn that off in Menu, Updates."),
     note("MP3 export uses the LAME encoder (lame.sourceforge.net), under the LGPL."),

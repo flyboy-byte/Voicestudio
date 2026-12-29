@@ -44,7 +44,7 @@ class Song(var id: String) {
         .put("reverb", reverb).put("lyrics", lyrics).put("tracks", JSONArray(tracks.map { it.toJson() }))
 
     companion object {
-        val DEFAULT_NAMES = listOf("Lead", "Tenor", "Voice 3", "Voice 4")
+        val DEFAULT_NAMES = listOf("Track 1", "Track 2", "Track 3", "Track 4")
         const val MAX_TRACKS = 8
         private val SAFE_FILE = Regex("^[\\w.-]{1,60}$")
 
@@ -79,7 +79,7 @@ class Song(var id: String) {
             if (list != null && list.length() > 0) {
                 song.tracks = (0 until minOf(list.length(), MAX_TRACKS)).map { i ->
                     val s = list.optJSONObject(i) ?: JSONObject()
-                    Track(s.text("name", DEFAULT_NAMES.getOrElse(i) { "Voice ${i + 1}" }, 30)).apply {
+                    Track(s.text("name", DEFAULT_NAMES.getOrElse(i) { "Track ${i + 1}" }, 30)).apply {
                         volume = s.num("volume", 1.0, 0.0, 1.5)
                         pan = s.num("pan", 0.0, -1.0, 1.0)
                         muted = s.flag("muted", false)
